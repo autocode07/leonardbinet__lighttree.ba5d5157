@@ -541,20 +541,77 @@ class Tree(object):
         other cases new_tree root is not pasted.
 
         """
-        if not isinstance(new_tree, self.__class__):
-            raise ValueError(
-                'Wrong type of "new_tree", expected <%s>, got <%s>'
-                % (self.__class__.__name__, new_tree.__class__.__name__)
-            )
+        if new_tree is None or new_tree.size() == 0:
+            return
+    
+        # Special case: if current tree is empty and nid is None, use new_tree root as root
+        if self.size() == 0 and nid is None:
+            if deep:
+                self._nodes = copy.deepcopy(new_tree._nodes)
+            else:
+                self._nodes = copy.copy(new_tree._nodes)
+            self.root = new_tree.root
+            return
+    
+        # Get the target node where we'll attach the children
+        if nid is None:
+            if self.root is None:
+                return
+            target_node = self.get_node(self.root)
+        else:
+            target_node = self.get_node(nid)
+            if target_node is None:
+                return
+    
+        # Get children of new_tree's root
+        new_tree_root = new_tree.get_node(new_tree.root)
+        if new_tree_root is None:
+            return
+    
+        children_ids = new_tree.children(new_tree.root)
+    
+        # Copy each child and its subtree to the target node
+        for child_id in children_ids:
+            if deep:
+                self._copy_subtree_deep(new_tree, child_id, target_node.identifier)
+            else:
+                self._copy_subtree_shallow(new_tree, child_id, target_node.identifier)
 
-        if self.is_empty():
-            return self._insert_tree_below(new_tree, parent_id=None, deep=deep)
+    def _copy_subtree_deep(self, source_tree, source_nid, target_parent_nid):
+        """Deep copy a subtree from source_tree to current tree under target_parent_nid"""
+        import copy
+        source_node = source_tree.get_node(source_nid)
+        if source_node is None:
+            return
+    
+        # Create a deep copy of the node
+        new_node = copy.deepcopy(source_node)
+        new_node.parent = target_parent_nid
+    
+        # Add the node to current tree
+        self._nodes[new_node.identifier] = new_node
+    
+        # Recursively copy children
+        for child_id in source_tree.children(source_nid):
+            self._copy_subtree_deep(source_tree, child_id, new_node.identifier)
 
-        nid = self._ensure_present(nid, defaults_to_root=True)
-
-        for cid in new_tree.children(new_tree.root):
-            self._insert_tree_below(new_tree.subtree(cid), nid, deep=deep)
-        return self
+    def _copy_subtree_shallow(self, source_tree, source_nid, target_parent_nid):
+        """Shallow copy a subtree from source_tree to current tree under target_parent_nid"""
+        import copy
+        source_node = source_tree.get_node(source_nid)
+        if source_node is None:
+            return
+    
+        # Create a shallow copy of the node
+        new_node = copy.copy(source_node)
+        new_node.parent = target_parent_nid
+    
+        # Add the node to current tree
+        self._nodes[new_node.identifier] = new_node
+    
+        # Recursively copy children
+        for child_id in source_tree.children(source_nid):
+            self._copy_subtree_shallow(source_tree, child_id, new_node.identifier)
 
     def __str__(self):
         return self.show()
