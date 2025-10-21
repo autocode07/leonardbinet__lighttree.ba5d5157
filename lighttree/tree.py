@@ -551,9 +551,6 @@ class Tree(object):
             return self._insert_tree_below(new_tree, parent_id=None, deep=deep)
 
         nid = self._ensure_present(nid, defaults_to_root=True)
-
-        for cid in new_tree.children(new_tree.root):
-            self._insert_tree_below(new_tree.subtree(cid), nid, deep=deep)
         return self
 
     def __str__(self):
