@@ -70,17 +70,6 @@ class Tree(object):
             raise NotFoundNodeError("Node id <%s> doesn't exist in tree" % nid)
         return nid
 
-    def _validate_node_insertion(self, node):
-        if not isinstance(node, self.node_class):
-            raise ValueError(
-                "Node must be instance of <%s>, got <%s>."
-                % (self.node_class.__name__, type(node))
-            )
-        if node.identifier in self._nodes_map.keys():
-            raise DuplicatedNodeError(
-                "Can't create node with id '%s'" % node.identifier
-            )
-
     def _validate_tree_insertion(self, tree):
         if not isinstance(tree, Tree):
             raise ValueError(
@@ -169,20 +158,6 @@ class Tree(object):
         """Return node depth, 0 means root."""
         return len(self.ancestors(nid, id_only=True))
 
-    def ancestors(self, nid, id_only=True, from_root=False):
-        self._ensure_present(nid)
-        if nid == self.root:
-            return []
-        ancestor_ids = []
-        while nid != self.root:
-            nid = self.parent(nid, id_only=True)
-            ancestor_ids.append(nid)
-        if from_root:
-            ancestor_ids = list(reversed(ancestor_ids))
-        if id_only:
-            return ancestor_ids
-        return [self.get(id_) for id_ in ancestor_ids]
-
     def subtree(self, nid, deep=False):
         return self.clone(with_tree=True, new_root=nid, deep=deep)
 
@@ -256,20 +231,6 @@ class Tree(object):
         child_subtree = self.drop_subtree(child_id)
         self._insert_node_below(node, parent_id)
         self._insert_tree_below(child_subtree, node.identifier, False)
-
-    def insert_tree(
-        self, new_tree, parent_id=None, child_id=None, deep=False, child_id_below=None
-    ):
-        self._validate_tree_insertion(new_tree)
-        if new_tree.is_empty():
-            return self
-        if parent_id is not None and child_id is not None:
-            raise ValueError('Can declare at most "parent_id" or "child_id"')
-        if child_id is not None:
-            return self._insert_tree_above(
-                new_tree, child_id=child_id, child_id_below=child_id_below, deep=deep
-            )
-        return self._insert_tree_below(new_tree, parent_id=parent_id, deep=deep)
 
     def _insert_tree_below(self, new_tree, parent_id, deep):
         if parent_id is None:
@@ -555,9 +516,3 @@ class Tree(object):
         for cid in new_tree.children(new_tree.root):
             self._insert_tree_below(new_tree.subtree(cid), nid, deep=deep)
         return self
-
-    def __str__(self):
-        return self.show()
-
-    def __repr__(self):
-        return self.__str__()
