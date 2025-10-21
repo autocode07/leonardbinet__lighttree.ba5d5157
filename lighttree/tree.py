@@ -485,7 +485,7 @@ class Tree(object):
         leading = "".join(
             map(
                 lambda x: dt_vertical_line + " " * 3 if not x else " " * 4,
-                is_last_list[0:-1],
+                is_last_list[:-1]
             )
         )
         lasting = dt_line_corner if is_last_list[-1] else dt_line_box
