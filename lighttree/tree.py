@@ -265,10 +265,6 @@ class Tree(object):
             return self
         if parent_id is not None and child_id is not None:
             raise ValueError('Can declare at most "parent_id" or "child_id"')
-        if child_id is not None:
-            return self._insert_tree_above(
-                new_tree, child_id=child_id, child_id_below=child_id_below, deep=deep
-            )
         return self._insert_tree_below(new_tree, parent_id=parent_id, deep=deep)
 
     def _insert_tree_below(self, new_tree, parent_id, deep):
