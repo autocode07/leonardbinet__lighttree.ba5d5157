@@ -13,7 +13,7 @@ from .exceptions import MultipleRootError, NotFoundNodeError, DuplicatedNodeErro
 
 
 @python_2_unicode_compatible
-class Tree(object):
+class Tree():
 
     node_class = Node
 
