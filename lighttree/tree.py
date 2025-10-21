@@ -57,7 +57,7 @@ class Tree(object):
         """Return whether tree is empty (contains nodes) or not.
         :rtype: bool
         """
-        return self.root is None
+        return len(self._nodes_map) == 0
 
     def _ensure_present(self, nid, defaults_to_root=False, allow_empty=False):
         if nid is None:
