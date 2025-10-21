@@ -35,7 +35,8 @@ class Tree(object):
         :param nid: str, identifier of node to fetch
         :rtype: lighttree.node.Node
         """
-        self._ensure_present(nid)
+        if nid not in self._nodes_map:
+            raise NotFoundNodeError("Node id <%s> doesn't exist in tree" % nid)
         return self._nodes_map[nid]
 
     def list(self, id_in=None, depth_in=None, filter_=None):
