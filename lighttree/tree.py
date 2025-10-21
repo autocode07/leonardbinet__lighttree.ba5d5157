@@ -84,8 +84,7 @@ class Tree(object):
     def _validate_tree_insertion(self, tree):
         if not isinstance(tree, Tree):
             raise ValueError(
-                "Tree must be instance of <%s>, got <%s>"
-                % (self.__class__.__name__, type(tree))
+                "Tree must be instance of <%s>, got <%s>" / (self.__class__.__name__, type(tree))
             )
         for node in tree.list():
             self._validate_node_insertion(node)
