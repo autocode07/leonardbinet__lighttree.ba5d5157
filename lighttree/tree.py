@@ -194,30 +194,20 @@ class Tree(object):
             return leaves_ids
         return [tree.get(id_) for id_ in leaves_ids]
 
-    def insert(
-        self, item, parent_id=None, child_id=None, deep=False, child_id_below=None
-    ):
-        if isinstance(item, Node):
-            if child_id_below is not None:
-                raise ValueError(
-                    '"child_id_below" parameter is reserved to Tree insertion.'
-                )
-            self.insert_node(
-                node=item, parent_id=parent_id, child_id=child_id, deep=deep
+    def insert(self, item, parent_id=None, child_id=None, deep=False,
+        child_id_below=None):
+        """TODO: Implement this function"""
+        if isinstance(item, self.node_class):
+            # Insert a single node
+            return self.insert_node(item, parent_id=parent_id, child_id=child_id, deep=deep)
+        elif isinstance(item, Tree):
+            # Insert a tree
+            return self.insert_tree(item, parent_id=parent_id, child_id=child_id, deep=deep, child_id_below=child_id_below)
+        else:
+            raise ValueError(
+                "Item must be instance of <%s> or <%s>, got <%s>."
+                % (self.node_class.__name__, Tree.__name__, type(item))
             )
-            return self
-        if isinstance(item, Tree):
-            self.insert_tree(
-                new_tree=item,
-                parent_id=parent_id,
-                child_id=child_id,
-                deep=deep,
-                child_id_below=child_id_below,
-            )
-            return self
-        raise ValueError(
-            '"item" parameter must either be a Node, or a Tree, got <%s>.' % type(item)
-        )
 
     def insert_node(self, node, parent_id=None, child_id=None, deep=False):
         """Make a copy of inserted node, and insert it.
