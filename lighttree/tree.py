@@ -114,14 +114,13 @@ class Tree(object):
         return self.__class__()
 
     def clone(self, with_tree=True, deep=False, new_root=None):
+        if new_root is None:
+            new_tree.insert(self, deep=deep)
+            return new_tree
         """Clone current instance, with or without tree.
         :rtype: :class:`ltree.Tree`
         """
-        new_tree = self._clone_init(deep)
         if not with_tree:
-            return new_tree
-        if new_root is None:
-            new_tree.insert(self, deep=deep)
             return new_tree
 
         for nid in self.expand_tree(nid=new_root):
@@ -129,6 +128,7 @@ class Tree(object):
             pid = None if nid == self.root or nid == new_root else self.parent(nid)
             new_tree.insert_node(node, parent_id=pid, deep=deep)
         return new_tree
+        new_tree = self._clone_init(deep)
 
     def parent(self, nid, id_only=True):
         """Return node parent id.
